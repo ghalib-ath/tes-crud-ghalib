@@ -13,35 +13,33 @@ Aplikasi web berbasis **PHP 5.6** dan **MySQL/MariaDB** untuk pengelolaan data m
    - Halaman `info.php` menampilkan `phpinfo()` untuk memverifikasi PHP 5.6 dan ekstensi legacy `mysql`.
    - Koneksi menggunakan `mysql_connect()` dan `mysql_select_db()` dengan pesan error yang informatif.
 3. **Master Data Karyawan (`karyawan/`)**
-   - **Daftar Karyawan (`karyawan/index.php`):** Menampilkan data karyawan dengan `INNER JOIN` ke tabel `departemen`, pencarian berdasarkan Nama/NIK, dan filter dropdown Departemen.
-   - **Tambah Karyawan (`karyawan/tambah.php`):** Dropdown departemen dinamis dari database, validasi input ketat sisi server.
+   - **Daftar Karyawan (`karyawan/index.php`):** Menampilkan data karyawan dengan `INNER JOIN` ke tabel `departemen`, pencarian berdasarkan Nama/NIK, filter dropdown Departemen, serta sorting tabel per kolom.
+   - **Tambah Karyawan (`karyawan/tambah.php`):** Dropdown departemen dinamis (*searchable select* min. 2 huruf), validasi karakter `oninput` dan sisi server.
    - **Edit Karyawan (`karyawan/edit.php`):** Form *pre-filled* beserta opsi departemen terpilih otomatis (`<option selected>`), validasi keunikan NIK & email mengecualikan ID karyawan yang sedang diedit.
    - **Hapus Karyawan (`karyawan/hapus.php`):** Dialog konfirmasi JavaScript sebelum menghapus data di database.
 4. **Transaksi Pengajuan Cuti (`cuti/`)**
-   - **Form Pengajuan Cuti (`cuti/tambah.php`):** Dropdown karyawan (`NIK - Nama Lengkap (Departemen)`), auto-generate `kode_transaksi` (`CT-YYYYMMDD-NNN`), perhitungan otomatis `jumlah_hari` inklusif, validasi rentang tanggal, serta pencegahan jadwal cuti tumpang tindih (*overlapping*).
-   - **Daftar & Rekap Cuti (`cuti/index.php`):** Join 3 tabel (`pengajuan_cuti`, `karyawan`, `departemen`), filter rentang tanggal (`tanggal_mulai` atau `tanggal_pengajuan`), dan baris total (`<tfoot>`) untuk jumlah transaksi serta akumulasi hari cuti sesuai filter aktif.
+   - **Form Pengajuan Cuti (`cuti/tambah.php`):** Dropdown karyawan *searchable select* (`NIK - Nama Lengkap (Departemen)`), auto-generate `kode_transaksi` (`CT-YYYYMMDD-NNN`), perhitungan otomatis `jumlah_hari` inklusif, status awal otomatis `Pending`, validasi rentang tanggal, serta pencegahan jadwal cuti tumpang tindih (*overlapping*).
+   - **Daftar & Rekap Cuti (`cuti/index.php`):** Join 3 tabel (`pengajuan_cuti`, `karyawan`, `departemen`), tombol aksi **Approve** / **Tolak** untuk transaksi berstatus `Pending`, filter rentang tanggal (`tanggal_mulai` atau `tanggal_pengajuan`), sorting per kolom, dan baris total (`<tfoot>`) untuk jumlah transaksi serta akumulasi hari cuti sesuai filter aktif.
 5. **Keamanan & Validasi Sisi Server**
    - Casting eksplisit `(int)` untuk seluruh parameter ID pada `GET`.
    - Sanitasi input query menggunakan `mysql_real_escape_string(trim(...))`.
    - Escape seluruh output HTML menggunakan `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`.
-   - Validasi format email (`filter_var`), telepon numerik 10-15 digit (`ctype_digit`), gaji positif (`is_numeric`), dan tanggal kalender valid (`checkdate`).
+   - Validasi format email (`filter_var`), telepon numerik 10-15 digit (`ctype_digit`), gaji positif (`is_numeric`), aturan karakter untuk NIK/Nama/Jabatan, dan tanggal kalender valid (`checkdate`) dengan pemilihan kalender penuh pada seluruh input tanggal.
 
 ---
 
 ## Spesifikasi Environment
 
-- **Web Server & Runtime:** XAMPP 5.6.x (Apache + PHP 5.6.40 + MariaDB 10.1.38)
+- **Web Server & Runtime:** XAMPP 5.6.x (Apache + PHP 5.6.x + MySQL/MariaDB)
 - **Ekstensi Database:** Legacy `mysql` (`mysql_connect`, `mysql_select_db`, `mysql_query`, `mysql_fetch_array`, `mysql_real_escape_string`)
-- **Konfigurasi Port Lokal (XAMPP):**
-  - Apache: `8056` (`http://localhost:8056/iwsteel_employee_management/`)
-  - MySQL/MariaDB: `127.0.0.1:3308` (sesuaikan di `config/koneksi.php` bila menggunakan port standar `3306`)
+- **URL Lokal Default:** `http://localhost/test-crud-ghalib/`
 
 ---
 
 ## Struktur Proyek
 
 ```text
-iwsteel_employee_management/
+test-crud-ghalib/
 ├── assets/
 │   └── style.css
 ├── config/
@@ -69,17 +67,17 @@ iwsteel_employee_management/
 
 1. **`departemen`** (Master Pendukung): `id_departemen` (PK), `kode_departemen` (UNIQUE), `nama_departemen`, `created_at`.
 2. **`karyawan`** (Master Utama): `id_karyawan` (PK), `nik` (UNIQUE), `nama_lengkap`, `email` (UNIQUE), `no_telepon`, `id_departemen` (FK -> `departemen` `ON UPDATE CASCADE ON DELETE RESTRICT`), `jabatan`, `tanggal_masuk`, `gaji_pokok`, `created_at`.
-3. **`pengajuan_cuti`** (Transaksi): `id_cuti` (PK), `kode_transaksi` (UNIQUE), `id_karyawan` (FK -> `karyawan` `ON UPDATE CASCADE ON DELETE CASCADE`), `tanggal_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `jenis_cuti`, `keterangan`, `status`.
+3. **`pengajuan_cuti`** (Transaksi): `id_cuti` (PK), `kode_transaksi` (UNIQUE), `id_karyawan` (FK -> `karyawan` `ON UPDATE CASCADE ON DELETE CASCADE`), `tanggal_pengajuan`, `tanggal_mulai`, `tanggal_selesai`, `jumlah_hari`, `jenis_cuti`, `keterangan`, `status` (default `Pending`).
 
 ---
 
 ## Langkah Instalasi & Menjalankan Aplikasi
 
-1. Pastikan Apache dan MySQL pada XAMPP 5.6 sudah dijalankan.
+1. Letakkan folder proyek ke dalam direktori `htdocs/` XAMPP dengan nama `test-crud-ghalib`, lalu pastikan Apache dan MySQL pada XAMPP 5.6 sudah dijalankan.
 2. Impor file `database/db_karyawan.sql` ke MySQL/MariaDB (melalui phpMyAdmin atau CLI):
    ```powershell
-   Get-Content database\db_karyawan.sql | C:\xampp56\mysql\bin\mysql.exe -h 127.0.0.1 -P 3308 -u root
+   Get-Content database\db_karyawan.sql | mysql -u root
    ```
-3. Periksa pengaturan host/port/user/password pada `config/koneksi.php` (default saat ini: host `127.0.0.1:3308`, user `root`, password kosong, database `db_karyawan`).
-4. Verifikasi PHP 5.6 dan ekstensi `mysql` dengan membuka `http://localhost:8056/iwsteel_employee_management/info.php`.
-5. Buka aplikasi melalui browser di `http://localhost:8056/iwsteel_employee_management/`.
+3. Periksa pengaturan host/port/user/password pada `config/koneksi.php` agar sesuai dengan konfigurasi MySQL lokal Anda (misal `localhost` port standar `3306`, atau sesuaikan bila memakai port kustom).
+4. Verifikasi PHP 5.6 dan ekstensi `mysql` dengan membuka `http://localhost/test-crud-ghalib/info.php`.
+5. Buka aplikasi melalui browser di `http://localhost/test-crud-ghalib/`.
