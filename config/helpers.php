@@ -356,6 +356,50 @@ function render_footer()
             <span>PHP <?php echo e(phpversion()); ?> &bull; MySQL Legacy Extension</span>
         </div>
     </footer>
+    <script>
+    (function () {
+        var dateInputs = document.querySelectorAll('input[type="date"]');
+        if (!dateInputs.length) {
+            return;
+        }
+
+        function openCalendar(el) {
+            if (typeof el.showPicker === 'function') {
+                try {
+                    el.showPicker();
+                } catch (err) {
+                    // Fallback: browser tanpa dukungan showPicker tetap membuka via indicator CSS
+                }
+            }
+        }
+
+        for (var i = 0; i < dateInputs.length; i++) {
+            (function (input) {
+                input.addEventListener('keydown', function (e) {
+                    if (e.key === 'Tab' || e.key === 'Escape') {
+                        return;
+                    }
+                    e.preventDefault();
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        openCalendar(input);
+                    }
+                });
+
+                input.addEventListener('paste', function (e) {
+                    e.preventDefault();
+                });
+
+                input.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                });
+
+                input.addEventListener('click', function () {
+                    openCalendar(input);
+                });
+            })(dateInputs[i]);
+        }
+    })();
+    </script>
 </body>
 </html>
     <?php
