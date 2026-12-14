@@ -77,16 +77,16 @@ render_header('Data Karyawan', 'karyawan', '../');
         <table class="data-table">
             <thead>
                 <tr>
-                    <th class="text-center">No</th>
+                    <th class="text-center" data-sort="number">No</th>
                     <th>NIK</th>
                     <th>Nama Lengkap</th>
                     <th>Departemen</th>
                     <th>Jabatan</th>
                     <th>Email</th>
                     <th>No. Telepon</th>
-                    <th>Tgl Masuk</th>
-                    <th class="text-right">Gaji Pokok</th>
-                    <th class="text-center">Aksi</th>
+                    <th data-sort="date">Tgl Masuk</th>
+                    <th class="text-right" data-sort="number">Gaji Pokok</th>
+                    <th class="text-center" data-sortable="false">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -97,15 +97,17 @@ render_header('Data Karyawan', 'karyawan', '../');
                             <td class="text-center"><?php echo $no++; ?></td>
                             <td class="nowrap"><strong><?php echo e($row['nik']); ?></strong></td>
                             <td><?php echo e($row['nama_lengkap']); ?></td>
-                            <td>
-                                <span class="badge badge-info"><?php echo e($row['kode_departemen']); ?></span>
-                                <?php echo e($row['nama_departemen']); ?>
+                            <td data-sort-value="<?php echo e($row['nama_departemen']); ?>">
+                                <span class="dept-cell">
+                                    <span class="badge badge-info"><?php echo e($row['kode_departemen']); ?></span>
+                                    <span><?php echo e($row['nama_departemen']); ?></span>
+                                </span>
                             </td>
                             <td><?php echo e($row['jabatan']); ?></td>
                             <td><?php echo e($row['email']); ?></td>
                             <td class="nowrap"><?php echo e($row['no_telepon']); ?></td>
-                            <td class="nowrap"><?php echo e(format_tanggal($row['tanggal_masuk'])); ?></td>
-                            <td class="text-right nowrap"><?php echo e(format_rupiah($row['gaji_pokok'])); ?></td>
+                            <td class="nowrap" data-sort-value="<?php echo e($row['tanggal_masuk']); ?>"><?php echo e(format_tanggal($row['tanggal_masuk'])); ?></td>
+                            <td class="text-right nowrap" data-sort-value="<?php echo (float)$row['gaji_pokok']; ?>"><?php echo e(format_rupiah($row['gaji_pokok'])); ?></td>
                             <td class="text-center">
                                 <div class="action-buttons">
                                     <a href="edit.php?id=<?php echo (int)$row['id_karyawan']; ?>"
@@ -127,7 +129,13 @@ render_header('Data Karyawan', 'karyawan', '../');
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="10">Total Data Karyawan Ditampilkan: <?php echo (int)$totalRows; ?> orang</td>
+                    <td colspan="10" class="table-footer-left">
+                        <div class="summary-inline">
+                            <span class="summary-item">
+                                Total Data Karyawan: <strong><?php echo (int)$totalRows; ?> orang</strong>
+                            </span>
+                        </div>
+                    </td>
                 </tr>
             </tfoot>
         </table>

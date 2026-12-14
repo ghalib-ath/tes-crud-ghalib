@@ -33,8 +33,7 @@ function generate_kode_transaksi_cuti($tanggalPengajuan)
     return $prefix . str_pad((string)$nextNum, 3, '0', STR_PAD_LEFT);
 }
 
-$allowedJenis  = array('Tahunan', 'Sakit', 'Izin Khusus');
-$allowedStatus = array('Disetujui', 'Pending', 'Ditolak');
+$allowedJenis = array('Tahunan', 'Sakit', 'Izin Khusus');
 
 $errors = array();
 $formData = array(
@@ -43,7 +42,6 @@ $formData = array(
     'tanggal_mulai'     => date('Y-m-d'),
     'tanggal_selesai'   => date('Y-m-d'),
     'jenis_cuti'        => 'Tahunan',
-    'status'            => 'Disetujui',
     'keterangan'        => '',
 );
 
@@ -85,12 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($formData['jenis_cuti'] !== '' && !in_array($formData['jenis_cuti'], $allowedJenis, true)) {
         $errors[] = 'Jenis Cuti tidak valid.';
-    }
-
-    if ($formData['status'] === '') {
-        $formData['status'] = 'Disetujui';
-    } elseif (!in_array($formData['status'], $allowedStatus, true)) {
-        $errors[] = 'Status pengajuan tidak valid.';
     }
 
     $validTglPengajuan = ($formData['tanggal_pengajuan'] !== '' && is_valid_date($formData['tanggal_pengajuan']));
@@ -141,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tglSelesaiEsc = esc_sql($formData['tanggal_selesai']);
         $jenisEsc      = esc_sql($formData['jenis_cuti']);
         $ketEsc        = esc_sql($formData['keterangan']);
-        $statusEsc     = esc_sql($formData['status']);
+        $statusEsc     = 'Pending';
 
         $sqlInsert = "INSERT INTO pengajuan_cuti
                         (kode_transaksi, id_karyawan, tanggal_pengajuan, tanggal_mulai, tanggal_selesai, jumlah_hari, jenis_cuti, keterangan, status)
@@ -152,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect_with_flash(
                 'index.php',
                 'success',
-                'Pengajuan cuti "' . $kodeTransaksi . '" (' . $jumlahHari . ' hari) berhasil disimpan.'
+                'Pengajuan cuti "' . $kodeTransaksi . '" (' . $jumlahHari . ' hari) berhasil disimpan dengan status Pending.'
             );
         } else {
             $errors[] = 'Gagal menyimpan pengajuan cuti: ' . mysql_error($koneksi);
@@ -203,7 +195,8 @@ render_header('Tambah Pengajuan Cuti', 'cuti', '../');
         <div class="form-grid">
             <div class="form-group full-width">
                 <label for="id_karyawan">Karyawan <span class="required-mark">*</span></label>
-                <select id="id_karyawan" name="id_karyawan" required>
+                <select id="id_karyawan" name="id_karyawan" class="searchable-select"
+                        data-min-chars="2" data-placeholder="-- Pilih Karyawan --" required>
                     <option value="">-- Pilih Karyawan --</option>
                     <?php if ($karyawanQuery) : ?>
                         <?php while ($emp = mysql_fetch_array($karyawanQuery, MYSQL_ASSOC)) : ?>
@@ -257,15 +250,11 @@ render_header('Tambah Pengajuan Cuti', 'cuti', '../');
             </div>
 
             <div class="form-group">
-                <label for="status">Status Pengajuan <span class="required-mark">*</span></label>
-                <select id="status" name="status" required>
-                    <?php foreach ($allowedStatus as $st) : ?>
-                        <?php $sel = ($formData['status'] === $st) ? 'selected' : ''; ?>
-                        <option value="<?php echo e($st); ?>" <?php echo $sel; ?>>
-                            <?php echo e($st); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <label>Status Awal Pengajuan</label>
+                <div>
+                    <span class="badge badge-warning">Pending</span>
+                </div>
+                <span class="form-hint">Pengajuan baru otomatis berstatus Pending hingga disetujui atau ditolak.</span>
             </div>
 
             <div class="form-group full-width">

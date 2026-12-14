@@ -353,7 +353,6 @@ function render_footer()
     <footer class="site-footer">
         <div class="container footer-inner">
             <span>&copy; <?php echo date('Y'); ?> IW Steel &mdash; Sistem Manajemen Data Karyawan &amp; Pengajuan Cuti</span>
-            <span>PHP <?php echo e(phpversion()); ?> &bull; MySQL Legacy Extension</span>
         </div>
     </footer>
     <script>
@@ -397,6 +396,325 @@ function render_footer()
                     openCalendar(input);
                 });
             })(dateInputs[i]);
+        }
+    })();
+
+    (function () {
+        var tables = document.querySelectorAll('table.data-table');
+        if (!tables.length) {
+            return;
+        }
+
+        function getCellValue(row, colIndex) {
+            var cell = row.children[colIndex];
+            if (!cell) {
+                return '';
+            }
+            var sortAttr = cell.getAttribute('data-sort-value');
+            if (sortAttr !== null) {
+                return sortAttr;
+            }
+            return (cell.textContent || cell.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function compareValues(a, b, type) {
+            if (type === 'number') {
+                var numA = parseFloat(a);
+                var numB = parseFloat(b);
+                if (isNaN(numA)) { numA = 0; }
+                if (isNaN(numB)) { numB = 0; }
+                return numA - numB;
+            }
+            if (type === 'date') {
+                if (a < b) { return -1; }
+                if (a > b) { return 1; }
+                return 0;
+            }
+            return a.toLowerCase().localeCompare(b.toLowerCase(), 'id');
+        }
+
+        for (var t = 0; t < tables.length; t++) {
+            (function (table) {
+                var thead = table.querySelector('thead');
+                var tbody = table.querySelector('tbody');
+                if (!thead || !tbody) {
+                    return;
+                }
+
+                var headers = thead.querySelectorAll('th');
+                for (var h = 0; h < headers.length; h++) {
+                    (function (th, colIndex) {
+                        if (th.getAttribute('data-sortable') === 'false') {
+                            return;
+                        }
+
+                        th.classList.add('sortable');
+                        th.setAttribute('aria-sort', 'none');
+                        th.setAttribute('tabindex', '0');
+
+                        function sortColumn() {
+                            var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+                            if (rows.length === 0 || (rows.length === 1 && rows[0].querySelector('.empty-state'))) {
+                                return;
+                            }
+
+                            var currentSort = th.getAttribute('aria-sort');
+                            var direction = (currentSort === 'ascending') ? 'descending' : 'ascending';
+                            var sortType = th.getAttribute('data-sort') || 'text';
+
+                            for (var j = 0; j < headers.length; j++) {
+                                if (headers[j].classList.contains('sortable')) {
+                                    headers[j].setAttribute('aria-sort', 'none');
+                                }
+                            }
+                            th.setAttribute('aria-sort', direction);
+
+                            var indexed = rows.map(function (row, idx) {
+                                return { row: row, idx: idx, val: getCellValue(row, colIndex) };
+                            });
+
+                            indexed.sort(function (a, b) {
+                                var cmp = compareValues(a.val, b.val, sortType);
+                                if (cmp === 0) {
+                                    return a.idx - b.idx;
+                                }
+                                return direction === 'ascending' ? cmp : -cmp;
+                            });
+
+                            var frag = document.createDocumentFragment();
+                            for (var k = 0; k < indexed.length; k++) {
+                                frag.appendChild(indexed[k].row);
+                            }
+                            tbody.appendChild(frag);
+                        }
+
+                        th.addEventListener('click', sortColumn);
+                        th.addEventListener('keydown', function (e) {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                sortColumn();
+                            }
+                        });
+                    })(headers[h], h);
+                }
+            })(tables[t]);
+        }
+    })();
+
+    (function () {
+        var selects = document.querySelectorAll('select.searchable-select');
+        if (!selects.length) {
+            return;
+        }
+
+        var openWrappers = [];
+
+        function closeAll(exceptWrapper) {
+            for (var i = 0; i < openWrappers.length; i++) {
+                if (openWrappers[i] !== exceptWrapper) {
+                    openWrappers[i].classList.remove('is-open');
+                }
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            for (var i = 0; i < openWrappers.length; i++) {
+                if (!openWrappers[i].contains(e.target)) {
+                    openWrappers[i].classList.remove('is-open');
+                }
+            }
+        });
+
+        for (var s = 0; s < selects.length; s++) {
+            (function (selectEl) {
+                var minChars = parseInt(selectEl.getAttribute('data-min-chars') || '2', 10);
+                var placeholder = selectEl.getAttribute('data-placeholder') || '-- Pilih --';
+
+                var wrapper = document.createElement('div');
+                wrapper.className = 'ss-wrapper';
+
+                var trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'ss-trigger';
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+
+                var dropdown = document.createElement('div');
+                dropdown.className = 'ss-dropdown';
+
+                var searchInput = document.createElement('input');
+                searchInput.type = 'text';
+                searchInput.className = 'ss-search';
+                searchInput.placeholder = 'Ketik minimal ' + minChars + ' huruf untuk mencari...';
+                searchInput.setAttribute('autocomplete', 'off');
+
+                var optionsList = document.createElement('ul');
+                optionsList.className = 'ss-options';
+                optionsList.setAttribute('role', 'listbox');
+
+                dropdown.appendChild(searchInput);
+                dropdown.appendChild(optionsList);
+
+                selectEl.parentNode.insertBefore(wrapper, selectEl);
+                wrapper.appendChild(selectEl);
+                wrapper.appendChild(trigger);
+                wrapper.appendChild(dropdown);
+                selectEl.classList.add('ss-native-hidden');
+                selectEl.setAttribute('tabindex', '-1');
+
+                openWrappers.push(wrapper);
+
+                var activeIdx = -1;
+                var visibleItems = [];
+
+                function syncTriggerText() {
+                    var selectedOption = selectEl.options[selectEl.selectedIndex];
+                    if (selectedOption && selectedOption.value !== '') {
+                        trigger.textContent = selectedOption.textContent.trim();
+                        trigger.classList.remove('is-placeholder');
+                    } else {
+                        trigger.textContent = placeholder;
+                        trigger.classList.add('is-placeholder');
+                    }
+                }
+
+                function setActive(newIdx) {
+                    for (var i = 0; i < visibleItems.length; i++) {
+                        visibleItems[i].classList.remove('is-active');
+                    }
+                    activeIdx = newIdx;
+                    if (activeIdx >= 0 && activeIdx < visibleItems.length) {
+                        visibleItems[activeIdx].classList.add('is-active');
+                        if (visibleItems[activeIdx].scrollIntoView) {
+                            visibleItems[activeIdx].scrollIntoView({ block: 'nearest' });
+                        }
+                    }
+                }
+
+                function chooseValue(val) {
+                    selectEl.value = val;
+                    syncTriggerText();
+                    wrapper.classList.remove('is-open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                    trigger.focus();
+
+                    var evt;
+                    if (typeof Event === 'function') {
+                        evt = new Event('change', { bubbles: true });
+                    } else {
+                        evt = document.createEvent('Event');
+                        evt.initEvent('change', true, true);
+                    }
+                    selectEl.dispatchEvent(evt);
+                }
+
+                function renderOptions(query) {
+                    var q = (query || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    optionsList.innerHTML = '';
+                    visibleItems = [];
+                    activeIdx = -1;
+
+                    if (q.length > 0 && q.length < minChars) {
+                        var hintLi = document.createElement('li');
+                        hintLi.className = 'ss-empty';
+                        hintLi.textContent = 'Ketik minimal ' + minChars + ' huruf untuk mencari...';
+                        optionsList.appendChild(hintLi);
+                        return;
+                    }
+
+                    var matched = 0;
+                    for (var i = 0; i < selectEl.options.length; i++) {
+                        var opt = selectEl.options[i];
+                        if (opt.value === '') {
+                            continue;
+                        }
+                        var label = (opt.textContent || '').replace(/\s+/g, ' ').trim();
+                        if (q.length >= minChars && label.toLowerCase().indexOf(q) === -1) {
+                            continue;
+                        }
+
+                        matched++;
+                        var li = document.createElement('li');
+                        li.className = 'ss-option';
+                        li.setAttribute('role', 'option');
+                        li.textContent = label;
+                        if (opt.value === selectEl.value) {
+                            li.classList.add('is-selected');
+                        }
+
+                        (function (val) {
+                            li.addEventListener('click', function () {
+                                chooseValue(val);
+                            });
+                        })(opt.value);
+
+                        optionsList.appendChild(li);
+                        visibleItems.push(li);
+                    }
+
+                    if (matched === 0) {
+                        var emptyLi = document.createElement('li');
+                        emptyLi.className = 'ss-empty';
+                        emptyLi.textContent = 'Tidak ada data yang cocok.';
+                        optionsList.appendChild(emptyLi);
+                    }
+                }
+
+                function openDropdown() {
+                    closeAll(wrapper);
+                    wrapper.classList.add('is-open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    searchInput.value = '';
+                    renderOptions('');
+                    setTimeout(function () {
+                        searchInput.focus();
+                    }, 0);
+                }
+
+                trigger.addEventListener('click', function () {
+                    if (wrapper.classList.contains('is-open')) {
+                        wrapper.classList.remove('is-open');
+                        trigger.setAttribute('aria-expanded', 'false');
+                    } else {
+                        openDropdown();
+                    }
+                });
+
+                selectEl.addEventListener('focus', function () {
+                    trigger.focus();
+                });
+
+                searchInput.addEventListener('input', function () {
+                    renderOptions(searchInput.value);
+                });
+
+                searchInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        wrapper.classList.remove('is-open');
+                        trigger.setAttribute('aria-expanded', 'false');
+                        trigger.focus();
+                    } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (visibleItems.length > 0) {
+                            setActive((activeIdx + 1) % visibleItems.length);
+                        }
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (visibleItems.length > 0) {
+                            setActive(activeIdx <= 0 ? visibleItems.length - 1 : activeIdx - 1);
+                        }
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (activeIdx >= 0 && activeIdx < visibleItems.length) {
+                            visibleItems[activeIdx].click();
+                        } else if (visibleItems.length === 1) {
+                            visibleItems[0].click();
+                        }
+                    }
+                });
+
+                syncTriggerText();
+            })(selects[s]);
         }
     })();
     </script>

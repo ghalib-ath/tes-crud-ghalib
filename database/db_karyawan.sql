@@ -65,7 +65,7 @@ CREATE TABLE `pengajuan_cuti` (
   `jumlah_hari` INT(3) NOT NULL,
   `jenis_cuti` ENUM('Tahunan','Sakit','Izin Khusus') NOT NULL,
   `keterangan` TEXT NOT NULL,
-  `status` ENUM('Disetujui','Pending','Ditolak') NOT NULL DEFAULT 'Disetujui',
+  `status` ENUM('Disetujui','Pending','Ditolak') NOT NULL DEFAULT 'Pending',
   PRIMARY KEY (`id_cuti`),
   UNIQUE KEY `uq_pengajuan_cuti_kode` (`kode_transaksi`),
   KEY `idx_pengajuan_cuti_karyawan` (`id_karyawan`),

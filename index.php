@@ -118,7 +118,7 @@ render_header('Dashboard', 'dashboard', '');
                 <tr>
                     <th>Kode</th>
                     <th>Nama Departemen</th>
-                    <th class="text-right">Jumlah Karyawan</th>
+                    <th class="text-right" data-sort="number">Jumlah Karyawan</th>
                 </tr>
             </thead>
             <tbody>
@@ -127,7 +127,7 @@ render_header('Dashboard', 'dashboard', '');
                         <tr>
                             <td><span class="badge badge-info"><?php echo e($dept['kode_departemen']); ?></span></td>
                             <td><?php echo e($dept['nama_departemen']); ?></td>
-                            <td class="text-right"><strong><?php echo (int)$dept['jumlah_karyawan']; ?> orang</strong></td>
+                            <td class="text-right" data-sort-value="<?php echo (int)$dept['jumlah_karyawan']; ?>"><strong><?php echo (int)$dept['jumlah_karyawan']; ?> orang</strong></td>
                         </tr>
                     <?php endwhile; ?>
                 <?php endif; ?>
@@ -148,8 +148,8 @@ render_header('Dashboard', 'dashboard', '');
                     <th>Kode Transaksi</th>
                     <th>Karyawan</th>
                     <th>Dept</th>
-                    <th>Periode Cuti</th>
-                    <th class="text-center">Durasi</th>
+                    <th data-sort="date">Periode Cuti</th>
+                    <th class="text-center" data-sort="number">Durasi</th>
                     <th>Jenis</th>
                     <th class="text-center">Status</th>
                 </tr>
@@ -161,12 +161,12 @@ render_header('Dashboard', 'dashboard', '');
                             <td class="nowrap"><strong><?php echo e($cuti['kode_transaksi']); ?></strong></td>
                             <td><?php echo e($cuti['nama_lengkap']); ?></td>
                             <td><span class="badge badge-info"><?php echo e($cuti['kode_departemen']); ?></span></td>
-                            <td class="nowrap">
+                            <td class="nowrap" data-sort-value="<?php echo e($cuti['tanggal_mulai']); ?>">
                                 <?php echo e(format_tanggal($cuti['tanggal_mulai'])); ?>
                                 &ndash;
                                 <?php echo e(format_tanggal($cuti['tanggal_selesai'])); ?>
                             </td>
-                            <td class="text-center nowrap"><?php echo (int)$cuti['jumlah_hari']; ?> hari</td>
+                            <td class="text-center nowrap" data-sort-value="<?php echo (int)$cuti['jumlah_hari']; ?>"><?php echo (int)$cuti['jumlah_hari']; ?> hari</td>
                             <td>
                                 <span class="badge <?php echo e(jenis_cuti_badge_class($cuti['jenis_cuti'])); ?>">
                                     <?php echo e($cuti['jenis_cuti']); ?>

@@ -14,7 +14,6 @@ $deptQuery = mysql_query("SELECT id_departemen, kode_departemen, nama_departemen
                title="Hanya huruf, angka, dan tanda hubung (-)"
                placeholder="Contoh: IWS-2026-007"
                value="<?php echo e($formData['nik']); ?>">
-        <span class="form-hint">Hanya huruf, angka, dan tanda hubung <code>-</code> (maks. 20 karakter).</span>
         <span class="input-feedback" id="feedback-nik" aria-live="polite"></span>
     </div>
 
@@ -25,7 +24,6 @@ $deptQuery = mysql_query("SELECT id_departemen, kode_departemen, nama_departemen
                title="Hanya huruf dan spasi, tanpa angka atau simbol"
                placeholder="Masukkan nama lengkap"
                value="<?php echo e($formData['nama_lengkap']); ?>">
-        <span class="form-hint">Hanya huruf dan spasi (tanpa angka atau simbol).</span>
         <span class="input-feedback" id="feedback-nama_lengkap" aria-live="polite"></span>
     </div>
 
@@ -43,13 +41,13 @@ $deptQuery = mysql_query("SELECT id_departemen, kode_departemen, nama_departemen
                title="Hanya angka 10-15 digit"
                placeholder="Contoh: 081234567890"
                value="<?php echo e($formData['no_telepon']); ?>">
-        <span class="form-hint">Hanya angka, panjang 10-15 digit.</span>
         <span class="input-feedback" id="feedback-no_telepon" aria-live="polite"></span>
     </div>
 
     <div class="form-group">
         <label for="id_departemen">Departemen <span class="required-mark">*</span></label>
-        <select id="id_departemen" name="id_departemen" required>
+        <select id="id_departemen" name="id_departemen" class="searchable-select"
+                data-min-chars="2" data-placeholder="-- Pilih Departemen --" required>
             <option value="">-- Pilih Departemen --</option>
             <?php if ($deptQuery) : ?>
                 <?php while ($dept = mysql_fetch_array($deptQuery, MYSQL_ASSOC)) : ?>
@@ -69,7 +67,6 @@ $deptQuery = mysql_query("SELECT id_departemen, kode_departemen, nama_departemen
                title="Hanya huruf, angka, spasi, dan tanda hubung (-)"
                placeholder="Contoh: Software Engineer"
                value="<?php echo e($formData['jabatan']); ?>">
-        <span class="form-hint">Hanya huruf, angka, spasi, dan tanda hubung <code>-</code>.</span>
         <span class="input-feedback" id="feedback-jabatan" aria-live="polite"></span>
     </div>
 
