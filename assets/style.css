@@ -455,6 +455,17 @@ input[readonly] {
     color: var(--text-muted);
 }
 
+.input-feedback {
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 16px;
+}
+
+input.input-warning {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+}
+
 .form-actions {
     display: flex;
     gap: 10px;

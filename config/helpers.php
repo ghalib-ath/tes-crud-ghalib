@@ -168,7 +168,9 @@ function validate_karyawan_input($data, $excludeId = 0)
 
     $nik = trim((string)(isset($data['nik']) ? $data['nik'] : ''));
     if ($nik !== '') {
-        if (strlen($nik) > 20) {
+        if (!preg_match('/^[A-Za-z0-9-]+$/', $nik)) {
+            $errors[] = 'NIK hanya boleh berisi huruf, angka, dan tanda hubung (-).';
+        } elseif (strlen($nik) > 20) {
             $errors[] = 'NIK maksimal 20 karakter.';
         } else {
             $nikEsc = esc_sql($nik);
@@ -184,8 +186,12 @@ function validate_karyawan_input($data, $excludeId = 0)
     }
 
     $nama = trim((string)(isset($data['nama_lengkap']) ? $data['nama_lengkap'] : ''));
-    if ($nama !== '' && strlen($nama) > 150) {
-        $errors[] = 'Nama Lengkap maksimal 150 karakter.';
+    if ($nama !== '') {
+        if (!preg_match('/^[A-Za-z ]+$/', $nama)) {
+            $errors[] = 'Nama Lengkap hanya boleh berisi huruf dan spasi (tanpa angka atau simbol).';
+        } elseif (strlen($nama) > 150) {
+            $errors[] = 'Nama Lengkap maksimal 150 karakter.';
+        }
     }
 
     $email = trim((string)(isset($data['email']) ? $data['email'] : ''));
@@ -225,8 +231,12 @@ function validate_karyawan_input($data, $excludeId = 0)
     }
 
     $jabatan = trim((string)(isset($data['jabatan']) ? $data['jabatan'] : ''));
-    if ($jabatan !== '' && strlen($jabatan) > 100) {
-        $errors[] = 'Jabatan maksimal 100 karakter.';
+    if ($jabatan !== '') {
+        if (!preg_match('/^[A-Za-z0-9 -]+$/', $jabatan)) {
+            $errors[] = 'Jabatan hanya boleh berisi huruf, angka, spasi, dan tanda hubung (-).';
+        } elseif (strlen($jabatan) > 100) {
+            $errors[] = 'Jabatan maksimal 100 karakter.';
+        }
     }
 
     $tglMasuk = trim((string)(isset($data['tanggal_masuk']) ? $data['tanggal_masuk'] : ''));
